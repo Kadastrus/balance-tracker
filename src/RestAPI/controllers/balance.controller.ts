@@ -28,6 +28,10 @@ export class BalanceController {
       const withdrawResult = await this.database.withdraw(userId, amount);
       console.log('withdrawResult', withdrawResult);
 
+      if (!withdrawResult) {
+        throw new Error('Could not create withdrawal');
+      }
+
       const result = {
         userId,
         balance: 0,
