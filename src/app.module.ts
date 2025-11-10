@@ -1,9 +1,12 @@
 import { Logger, Module } from '@nestjs/common';
 
 import { AppService } from './app.service';
+import { RestApiModule } from './RestAPI/restApi.module'
 
 @Module({
-  imports: [],
+  imports: [
+    RestApiModule,
+  ],
   providers: [
     AppService,
     Logger,
