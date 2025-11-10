@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Pool, PoolConfig } from 'pg';
 import { HistoryDto } from '../RestAPI/dto/history.dto'
+import { HistoryDbInterface } from '../RestAPI/types'
 
 const SQL = {
   withdraw: `
@@ -15,7 +16,7 @@ const SQL = {
     SELECT id, 'withdrawal', -($2::numeric)
     FROM debit_operation
     WHERE EXISTS (SELECT 1 FROM debit_operation)
-    RETURNING id, user_id, action, amount;`,
+    RETURNING id, user_id, action, amount, ts;`,
 };
 
 @Injectable()
@@ -65,12 +66,12 @@ export class DbService implements OnModuleInit {
 
   async withdraw(userId: number, amount: number): Promise<HistoryDto> {
     try {
-      const result = await this.client.query<HistoryDto, [number, number]>(
+      const result = await this.client.query<HistoryDbInterface, [number, number]>(
         SQL.withdraw,
         [userId, amount],
       );
 
-      return result.rows[0] || null;
+      return result.rows[0] ? new HistoryDto(result.rows[0]) : null;
     } catch (err) {
       console.error('Error creating withdrawal', err);
       throw err;
