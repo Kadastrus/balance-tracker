@@ -1,5 +1,22 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Pool, PoolConfig } from 'pg';
+import { HistoryDto } from '../RestAPI/dto/history.dto'
+
+const SQL = {
+  withdraw: `
+    WITH debit_operation AS (
+      UPDATE public.users
+      SET balance = NULL
+      WHERE id = $1::numeric
+        AND balance >= $2::numeric
+      RETURNING id, balance
+    )
+    INSERT INTO public.history (user_id, action, amount)
+    SELECT id, 'withdrawal', -($2::numeric)
+    FROM debit_operation
+    WHERE EXISTS (SELECT 1 FROM debit_operation)
+    RETURNING id, user_id, action, amount;`,
+};
 
 @Injectable()
 export class DbService implements OnModuleInit {
@@ -22,5 +39,41 @@ export class DbService implements OnModuleInit {
     };
   }
 
-  onModuleInit(): void {}
+  async connect(): Promise<void> {
+    let client = new Pool(this.clientConfig);
+
+    try {
+      client.on('error', (error) => {
+        console.error('Database error.', error?.message);
+      });
+
+      this.client = client;
+    } catch (error) {
+      console.error('Database connection error.', error?.message);
+      client = null;
+    }
+  }
+
+  async onModuleInit(): Promise<void> {
+    try {
+      await this.connect();
+    } catch (err) {
+      console.error('Fatal to init database.', err?.message);
+      throw new Error(`Fatal to init database. Message: ${JSON.stringify(err?.message)}`);
+    }
+  }
+
+  async withdraw(userId: number, amount: number): Promise<HistoryDto> {
+    try {
+      const result = await this.client.query<HistoryDto, [number, number]>(
+        SQL.withdraw,
+        [userId, amount],
+      );
+
+      return result.rows[0] || null;
+    } catch (err) {
+      console.error('Error creating withdrawal', err);
+      throw err;
+    }
+  }
 }
