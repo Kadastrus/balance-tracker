@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   InternalServerErrorException,
+  Logger,
   Post,
 } from '@nestjs/common';
 
@@ -15,6 +16,7 @@ import { ApiResponse, RequestSource } from '../types';
 export class BalanceController {
   constructor(
     protected readonly database: DbService,
+    protected readonly logger: Logger,
   ) {}
 
   @Post('/withdraw')
@@ -25,10 +27,10 @@ export class BalanceController {
     const { userId, amount } = body;
 
     try {
-      const withdrawResult = await this.database.withdraw(userId, amount);
-      console.log('withdrawResult', withdrawResult);
+      const withdrawalResult = await this.database.withdraw(userId, amount);
+      this.logger.debug(`Withdrawal result: ${JSON.stringify(withdrawalResult)}`);
 
-      if (!withdrawResult) {
+      if (!withdrawalResult) {
         throw new Error('Could not create withdrawal');
       }
 
@@ -39,10 +41,10 @@ export class BalanceController {
 
       return { result };
     } catch (error) {
-      console.error('Withdraw:', {
-        error,
+      this.logger.error(`Withdrawal error: ${JSON.stringify({
+        error: error.message,
         body,
-      });
+      })}`);
 
       throw new InternalServerErrorException({
         error: 'internal_error',
