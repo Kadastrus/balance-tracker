@@ -1,12 +1,25 @@
-## Balance Tracker
+# Balance Tracker
 
 <!-- TOC -->
-  * [Balance Tracker](#balance-tracker)
-  * [Структура БД](#структура-бд)
-  * [Создание тестового пользователя](#создание-тестового-пользователя)
+* [Balance Tracker](#balance-tracker)
+  * [Description](#description)
+  * [Creating tables in a database](#creating-tables-in-a-database)
+  * [Creating a test user in the database](#creating-a-test-user-in-the-database)
+  * [Request to withdraw funds from the balance](#request-to-withdraw-funds-from-the-balance)
 <!-- TOC -->
 
-## Созадние таблиц в БД
+## Description
+
+A simple balance tracking web service.
+
+Web service supports:
+- safe withdrawal of funds from the user's balance
+- logging requests
+- authentication
+- endpoint body validation
+- swagger
+
+## Creating tables in a database
 
 ```postgresql
 CREATE TABLE public.users (
@@ -25,9 +38,18 @@ CREATE TABLE public.history (
 );
 ```
 
-## Создание тестового пользователя в БД
+## Creating a test user in the database
 
 ```postgresql
 INSERT INTO public.users(balance)
 VALUES (100);
+```
+
+## Request to withdraw funds from the balance
+
+```bash
+curl -X POST "http://localhost:3000/balance/withdraw" \
+  -H "Authorization: Bearer full-access-token" \
+  -H "Content-Type: application/json" \
+  -d '{"userId":1,"amount":1}'
 ```
