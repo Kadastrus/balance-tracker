@@ -30,9 +30,9 @@ export class BalanceController {
     @AuthSource() source: RequestSource,
     @Body() body: WithdrawBodyDto,
   ): Promise<ApiResponse<BalanceDto>> {
-    const { userId, amount } = body;
-
     try {
+      const { userId, amount } = new WithdrawBodyDto(body);
+
       const withdrawalResult = await this.database.withdraw(userId, amount);
       this.logger.debug(`Withdrawal result: ${JSON.stringify(withdrawalResult)}`);
 
