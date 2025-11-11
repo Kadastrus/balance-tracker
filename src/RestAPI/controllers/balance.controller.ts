@@ -23,7 +23,7 @@ export class BalanceController {
   ) {}
 
   @Post('/withdraw')
-  @ApiOperation({ summary: 'Withdraw balance' })
+  @ApiOperation({ summary: 'Withdraw funds from user balance' })
   @Roles(RequestSource.fullAccess)
   @UseGuards(RolesGuard)
   async withdraw(
