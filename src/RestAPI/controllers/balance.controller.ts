@@ -4,9 +4,11 @@ import {
   InternalServerErrorException,
   Logger,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 
 import { DbService } from '../../database/db.service'
+import { Roles, RolesGuard } from '../auth/roles.guard';
 import { AuthSource } from '../auth/source.decorator';
 import { BalanceDto } from '../dto/balance.dto'
 import { WithdrawBodyDto } from '../dto/withdraw.dto'
@@ -20,6 +22,8 @@ export class BalanceController {
   ) {}
 
   @Post('/withdraw')
+  @Roles(RequestSource.fullAccess)
+  @UseGuards(RolesGuard)
   async withdraw(
     @AuthSource() source: RequestSource,
     @Body() body: WithdrawBodyDto,
