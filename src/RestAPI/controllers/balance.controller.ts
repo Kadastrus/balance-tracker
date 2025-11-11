@@ -6,6 +6,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger'
 
 import { DbService } from '../../database/db.service'
 import { Roles, RolesGuard } from '../auth/roles.guard';
@@ -22,6 +23,7 @@ export class BalanceController {
   ) {}
 
   @Post('/withdraw')
+  @ApiOperation({ summary: 'Withdraw balance' })
   @Roles(RequestSource.fullAccess)
   @UseGuards(RolesGuard)
   async withdraw(
