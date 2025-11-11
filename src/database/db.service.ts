@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Pool, PoolConfig } from 'pg';
 import { HistoryDto } from '../RestAPI/dto/history.dto'
 import { HistoryDbInterface } from '../RestAPI/types'
@@ -25,6 +25,7 @@ export class DbService implements OnModuleInit {
   private readonly clientConfig: PoolConfig;
 
   constructor(
+    protected readonly logger: Logger,
   ) {
     this.clientConfig = {
       host: process.env.DB_HOST,
@@ -45,12 +46,12 @@ export class DbService implements OnModuleInit {
 
     try {
       client.on('error', (error) => {
-        console.error('Database error.', error?.message);
+        this.logger.error('Database error.', error?.message);
       });
 
       this.client = client;
     } catch (error) {
-      console.error('Database connection error.', error?.message);
+      this.logger.error('Database connection error.', error?.message);
       client = null;
     }
   }
@@ -59,7 +60,7 @@ export class DbService implements OnModuleInit {
     try {
       await this.connect();
     } catch (err) {
-      console.error('Fatal to init database.', err?.message);
+      this.logger.error('Fatal to init database.', err?.message);
       throw new Error(`Fatal to init database. Message: ${JSON.stringify(err?.message)}`);
     }
   }
@@ -73,7 +74,7 @@ export class DbService implements OnModuleInit {
 
       return result.rows[0] ? new HistoryDto(result.rows[0]) : null;
     } catch (err) {
-      console.error('Error creating withdrawal', err);
+      this.logger.error('Error creating withdrawal', err);
       throw err;
     }
   }
