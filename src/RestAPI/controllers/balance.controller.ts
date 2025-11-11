@@ -34,9 +34,16 @@ export class BalanceController {
         throw new Error('Could not create withdrawal');
       }
 
+      const refreshBalanceResult = await this.database.refreshBalance(userId);
+      this.logger.debug(`Refresh balance result: ${JSON.stringify(refreshBalanceResult)}`);
+
+      if (!refreshBalanceResult) {
+        throw new Error('Could not refresh balance');
+      }
+
       const result = {
         userId,
-        balance: 0,
+        balance: refreshBalanceResult.balance,
       };
 
       return { result };

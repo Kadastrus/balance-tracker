@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Pool, PoolConfig } from 'pg';
+import { BalanceDto } from '../RestAPI/dto/balance.dto';
 import { HistoryDto } from '../RestAPI/dto/history.dto'
 import { HistoryDbInterface } from '../RestAPI/types'
 
@@ -17,6 +18,21 @@ const SQL = {
     FROM debit_operation
     WHERE EXISTS (SELECT 1 FROM debit_operation)
     RETURNING id, user_id, action, amount, ts;`,
+
+  refreshBalance: `
+    WITH user_balance AS (
+      SELECT
+        user_id,
+        SUM(amount) as calculated_balance
+      FROM public.history
+      WHERE user_id = $1::numeric
+      GROUP BY user_id
+      )
+    UPDATE public.users
+    SET balance = user_balance.calculated_balance
+    FROM user_balance
+    WHERE users.id = user_balance.user_id
+    RETURNING users.id, users.balance;`,
 };
 
 @Injectable()
@@ -75,6 +91,20 @@ export class DbService implements OnModuleInit {
       return result.rows[0] ? new HistoryDto(result.rows[0]) : null;
     } catch (err) {
       this.logger.error('Error creating withdrawal', err);
+      throw err;
+    }
+  }
+
+  async refreshBalance(userId: number): Promise<BalanceDto> {
+    try {
+      const result = await this.client.query<BalanceDto, [number]>(
+        SQL.refreshBalance,
+        [userId],
+      );
+
+      return result.rows[0] || null;
+    } catch (err) {
+      this.logger.error('Error refreshing balance', err);
       throw err;
     }
   }
